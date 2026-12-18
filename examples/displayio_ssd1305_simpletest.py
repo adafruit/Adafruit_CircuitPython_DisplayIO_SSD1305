@@ -6,8 +6,11 @@ This test will initialize the display using displayio and draw a solid white
 background, a smaller black rectangle, and some white text.
 """
 
+import sys
+
 import board
 import displayio
+import supervisor
 
 # Use for I2C
 # from i2cdisplaybus import I2CDisplayBus
@@ -17,7 +20,11 @@ from fourwire import FourWire
 
 import adafruit_displayio_ssd1305
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 # Reset is usedfor both SPI and I2C
 oled_reset = board.D9
@@ -41,6 +48,9 @@ BORDER = 8
 FONTSCALE = 1
 
 display = adafruit_displayio_ssd1305.SSD1305(display_bus, width=WIDTH, height=HEIGHT)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 # Make the display context
 splash = displayio.Group()
